@@ -17,8 +17,6 @@ template < class T > bool hasPrev(BiList< T >* in)
 template < class T > BiList< T >* next(BiList< T >* in) { return in->next; }
 template < class T > BiList< T >* prev(BiList< T >* in) { return in->prev; }
 
-
-
 template < class T > void clear(BiList< T >*& in)
 {
   while (in) {
@@ -34,32 +32,33 @@ template < class T > class List
 private:
   BiList< T >* head = nullptr;
   BiList< T >* tail = nullptr;
-    
+
 public:
   List()
   {
-    head = new BiList{T(), nullptr, nullptr};
-    tail = new BiList{T(), nullptr, head};
+    head = new BiList< T >{T(), nullptr, nullptr};
+    tail = new BiList< T >{T(), nullptr, head};
     head->next = tail;
   }
-  
-  BiList<T> * begin() {
-      return head->next;
-  }
-  
-  BiList<T> * end() {
-      return tail;
-  }
-void insertAfter(BiList< T >* pos, T val)
+
+  BiList< T >* begin() { return head->next; }
+
+  BiList< T >* end() { return tail; }
+  void insertAfter(BiList< T >* pos, T val)
   {
     BiList< T >* nw = new BiList< T >{val, pos->next, pos};
     pos->next->prev = nw;
     pos->next = nw;
   }
+  ~List() { clear(head); }
+  operator=() {
+      
+  }
 };
-
 
 int main()
 {
-  std::cout << "levkin.dima\n";
+  List< int > l;
+
+  std::cout << l.begin() << "\n";
 }
