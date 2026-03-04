@@ -17,6 +17,26 @@ template < class T > bool hasPrev(BiList< T >* in)
 template < class T > BiList< T >* next(BiList< T >* in) { return in->next; }
 template < class T > BiList< T >* prev(BiList< T >* in) { return in->prev; }
 
+template < class T > BiList< T >* copy(BiList< T >* in)
+{
+  BiList< T >* out = nullptr;
+  try {
+    out = new BiList< T >{in->val, nullptr, nullptr};
+    BiList< T >* in_hopper = in->next;
+    BiList< T >* out_hopper = out->next;
+    while (in_hopper) {
+      BiList< T >* nw = new BiList< T >{in_hopper};
+      out_hopper->next = nw;
+      nw->prev = out_hopper;
+      out_hopper = out_hopper->next;
+      in_hopper = in_hopper->next;
+    }
+  } catch (...) {
+    clear(out);
+  }
+  return out;
+}
+
 template < class T > void clear(BiList< T >*& in)
 {
   while (in) {
@@ -50,10 +70,8 @@ public:
     pos->next->prev = nw;
     pos->next = nw;
   }
-  ~List() { clear(head); }
-  operator=() {
-      
-  }
+  ~List() noexcept { clear(head); }
+  operator=(List< T > other) {}
 };
 
 int main()
