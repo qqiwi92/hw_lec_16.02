@@ -1,5 +1,4 @@
 #include <iostream>
-
 namespace levkin {
 
   template < class T > struct BiList {
@@ -11,6 +10,7 @@ namespace levkin {
   template < class T > T& value(BiList< T >* in) { return in->val; }
 
   template < class T > bool hasNext(BiList< T >* in) { return in && in->next; }
+
   template < class T > bool hasPrev(BiList< T >* in)
   {
     return in && in->prev && in->prev->prev;
@@ -19,26 +19,6 @@ namespace levkin {
   template < class T > BiList< T >* next(BiList< T >* in) { return in->next; }
   template < class T > BiList< T >* prev(BiList< T >* in) { return in->prev; }
 
-  template < class T > BiList< T >* copy(BiList< T >* in)
-  {
-    BiList< T >* out = nullptr;
-    try {
-      out = new BiList< T >{in->val, nullptr, nullptr};
-      BiList< T >* in_hopper = in->next;
-      BiList< T >* out_hopper = out->next;
-      while (in_hopper) {
-        BiList< T >* nw = new BiList< T >{in_hopper->val, nullptr, out_hopper};
-        out_hopper->next = nw;
-        nw->prev = out_hopper;
-        out_hopper = out_hopper->next;
-        in_hopper = in_hopper->next;
-      }
-    } catch (...) {
-      clear(out);
-    }
-    return out;
-  }
-
   template < class T > void clear(BiList< T >*& in)
   {
     while (in) {
@@ -46,61 +26,69 @@ namespace levkin {
       delete in;
       in = tmp;
     }
-
     in = nullptr;
   }
-  template < class T > void clear(BiList< T >*& in, BiList< T >*& till)
+
+  template < class T > void clearRange(BiList< T >*& from, BiList< T >* till)
   {
-    while (in != till) {
-      BiList< T >* tmp = in->next;
-      delete in;
-      in = tmp;
+    while (from && from != till) {
+      BiList< T >* tmp = from->next;
+      delete from;
+      from = tmp;
     }
   }
 
-  template < class T > class List
+  template < class T > void insertAfter(BiList< T >* pos, T val)
   {
-  private:
-    BiList< T >* head = nullptr;
-    BiList< T >* tail = nullptr;
-
-  public:
-    List()
-    {
-      head = new levkin::BiList< T >{T(), nullptr, nullptr};
-      tail = new levkin::BiList< T >{T(), nullptr, head};
-      head->next = tail;
-    }
-    ~List() noexcept { clear(head); }
-
-    List(const List& other) = delete;
-    List& operator=(const List& other) = delete;
-    List(List&& other) = delete;
-    List& operator=(List&& other) = delete;
-
-    void reset()
-    {
-      clear(head->next, tail);
-      head->next = tail;
-      tail->prev = head;
-    }
-    bool empty() const { return head->next == tail; }
-
-    BiList< T >* end() { return tail; }
-    BiList< T >* begin() { return head; }
-    void insertAfter(BiList< T >* pos, T val)
-    {
-      BiList< T >* nw = new BiList< T >{val, pos->next, pos};
+    if (!pos)
+      return;
+    BiList< T >* nw = new BiList< T >{val, pos->next, pos};
+    if (pos->next) {
       pos->next->prev = nw;
-      pos->next = nw;
     }
-  };
-};
+    pos->next = nw;
+  }
+
+  template < class T > BiList< T >* copy(BiList< T >* in)
+  {
+    if (!in)
+      return nullptr;
+    BiList< T >* out_head = nullptr;
+    try {
+      out_head = new BiList< T >{in->val, nullptr, nullptr};
+      BiList< T >* in_curr = in->next;
+      BiList< T >* out_curr = out_head;
+      while (in_curr) {
+        insertAfter(out_curr, in_curr->val);
+        out_curr = out_curr->next;
+        in_curr = in_curr->next;
+      }
+    } catch (...) {
+      clear(out_head);
+    }
+    return out_head;
+  }
+}
 
 using namespace levkin;
+
 int main()
 {
-  List< int > l;
-  l.insertAfter(l.begin(), 3);
-  std::cout << l.empty() << "\n";
+  BiList< int >* head = new BiList< int >{0, nullptr, nullptr};
+  BiList< int >* tail = new BiList< int >{0, nullptr, head};
+  head->next = tail;
+
+  insertAfter(tail->prev, 3);
+  insertAfter(tail->prev, 5);
+
+  BiList< int >* curr = head->next;
+  while (curr != tail) {
+    curr = next(curr);
+    std::cout << curr->val;
+  }
+
+  clear(head);
+  tail = nullptr;
+
+  return 0;
 }
