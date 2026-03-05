@@ -81,16 +81,22 @@ namespace levkin {
   }
 }
 
-using namespace levkin;
-
 int main()
 {
+  using namespace levkin;
+
+  const int size = 5;
+  int arr[size] = {10, 20, 30, 40, 50};
+
   BiList< int >* head = new BiList< int >{0, nullptr, nullptr};
   BiList< int >* tail = new BiList< int >{0, nullptr, head};
   head->next = tail;
 
-  insertAfter(tail->prev, 3);
-  insertAfter(tail->prev, 5);
+  BiList< int >* currentPos = head;
+  for (int i = 0; i < size; ++i) {
+    insertAfter(currentPos, arr[i]);
+    currentPos = currentPos->next;
+  }
 
   print(head, tail);
 
