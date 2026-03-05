@@ -49,6 +49,14 @@ namespace levkin {
 
     in = nullptr;
   }
+  template < class T > void clear(BiList< T >*& in, BiList< T >*& till)
+  {
+    while (in != till) {
+      BiList< T >* tmp = in->next;
+      delete in;
+      in = tmp;
+    }
+  }
 
   template < class T > class List
   {
@@ -63,7 +71,7 @@ namespace levkin {
       tail = new levkin::BiList< T >{T(), nullptr, head};
       head->next = tail;
     }
-    ~List() noexcept { clear(head->next); }
+    ~List() noexcept { clear(head); }
 
     List(const List& other) = delete;
     List& operator=(const List& other) = delete;
@@ -72,13 +80,14 @@ namespace levkin {
 
     void reset()
     {
-      clear(head->next);
+      clear(head->next, tail);
       head->next = tail;
-      tail->prev = next;
+      tail->prev = head;
     }
     bool empty() const { return head->next == tail; }
 
     BiList< T >* end() { return tail; }
+    BiList< T >* begin() { return head; }
     void insertAfter(BiList< T >* pos, T val)
     {
       BiList< T >* nw = new BiList< T >{val, pos->next, pos};
@@ -92,6 +101,6 @@ using namespace levkin;
 int main()
 {
   List< int > l;
-
-  std::cout << l.begin() << "\n";
+  l.insertAfter(l.begin(), 3);
+  std::cout << l.empty() << "\n";
 }
